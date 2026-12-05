@@ -20,11 +20,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-local-development-only')
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-local-development-only'
+    else:
+        raise RuntimeError('DJANGO_SECRET_KEY est obligatoire quand DEBUG=False.')
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -121,6 +126,22 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+SECURE_SSL_REDIRECT = os.getenv('DJANGO_SECURE_SSL_REDIRECT', 'False').lower() == 'true'
+SESSION_COOKIE_SECURE = os.getenv(
+    'DJANGO_SESSION_COOKIE_SECURE',
+    str(not DEBUG),
+).lower() == 'true'
+CSRF_COOKIE_SECURE = os.getenv(
+    'DJANGO_CSRF_COOKIE_SECURE',
+    str(not DEBUG),
+).lower() == 'true'
+SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_SECURE_HSTS_SECONDS', '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+SECURE_HSTS_PRELOAD = os.getenv(
+    'DJANGO_SECURE_HSTS_PRELOAD',
+    'False',
+).lower() == 'true'
 
 LOGIN_URL = 'reservations:login'
 LOGIN_REDIRECT_URL = 'reservations:dashboard'

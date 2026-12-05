@@ -32,6 +32,29 @@ class Restaurant(models.Model):
     def __str__(self):
         return self.name
 
+    def clean(self):
+        super().clean()
+        if not self.pk or not self.capacity:
+            return
+
+        over_capacity = self.slots.annotate(
+            occupied=models.Sum(
+                "reservations__party_size",
+                filter=models.Q(
+                    reservations__status__in=["pending", "accepted"],
+                ),
+            ),
+        ).filter(occupied__gt=self.capacity)
+        if over_capacity.exists():
+            raise ValidationError(
+                {
+                    "capacity": (
+                        "La capacité ne peut pas être inférieure aux places "
+                        "déjà occupées sur un créneau."
+                    ),
+                },
+            )
+
 
 class Slot(models.Model):
     restaurant = models.ForeignKey(
@@ -116,7 +139,9 @@ class Slot(models.Model):
 
 
 def generate_reference():
-    return f"RZV-{secrets.token_hex(6).upper()}"
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    token = "".join(secrets.choice(alphabet) for _ in range(16))
+    return f"RZV-{token}"
 
 
 class Reservation(models.Model):

@@ -16,9 +16,12 @@ from .models import Reservation, Restaurant, Slot
 
 def home(request):
     restaurant = Restaurant.objects.filter(active=True).first()
-    selected_date = parse_date(request.GET.get("date", "")) or timezone.localdate()
+    today = timezone.localdate()
+    max_date = today + timedelta(days=14)
+    selected_date = parse_date(request.GET.get("date", "")) or today
+    date_allowed = today <= selected_date <= max_date
     slots = []
-    if restaurant:
+    if restaurant and date_allowed:
         slots = list(
             restaurant.slots.filter(date=selected_date, active=True).order_by("start_time")
         )
@@ -30,8 +33,9 @@ def home(request):
             "restaurant": restaurant,
             "slots": slots,
             "selected_date": selected_date,
-            "min_date": timezone.localdate(),
-            "max_date": timezone.localdate() + timedelta(days=14),
+            "date_allowed": date_allowed,
+            "min_date": today,
+            "max_date": max_date,
         },
     )
 

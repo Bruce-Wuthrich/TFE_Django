@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from datetime import time, timedelta
 
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -529,3 +529,116 @@ class PublicTrackingTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 405)
+
+
+class SecurityRegressionTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="proprietaire")
+        self.restaurant = Restaurant.objects.create(
+            owner=self.user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=10,
+        )
+
+    def test_une_date_apres_j_plus_14_ne_montre_aucun_creneau(self):
+        forbidden_date = timezone.localdate() + timedelta(days=15)
+        Slot.objects.create(
+            restaurant=self.restaurant,
+            date=forbidden_date,
+            start_time=time(22, 0),
+            end_time=time(23, 0),
+        )
+
+        response = self.client.get(
+            reverse("reservations:home"),
+            {"date": forbidden_date.isoformat()},
+        )
+
+        self.assertNotContains(response, "22:00")
+        self.assertContains(response, "date autorisée")
+
+    def test_la_reference_contient_au_moins_80_bits_aleatoires(self):
+        slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+
+        reservation = Reservation(slot=slot)
+
+        self.assertRegex(reservation.reference, r"^RZV-[A-HJ-NP-Z2-9]{16}$")
+
+    def test_annulation_est_protegee_par_csrf(self):
+        slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+        reservation = Reservation.objects.create(
+            slot=slot,
+            first_name="Bruce",
+            last_name="Wuthrich",
+            email="bruce@example.test",
+            phone="020000001",
+            party_size=2,
+        )
+        csrf_client = Client(enforce_csrf_checks=True)
+
+        response = csrf_client.post(
+            reverse("reservations:cancel", args=[reservation.reference]),
+        )
+
+        reservation.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(reservation.status, Reservation.Status.PENDING)
+
+    def test_decision_restaurateur_est_protegee_par_csrf(self):
+        slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+        reservation = Reservation.objects.create(
+            slot=slot,
+            first_name="Bruce",
+            last_name="Wuthrich",
+            email="bruce@example.test",
+            phone="020000001",
+            party_size=2,
+        )
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+
+        response = csrf_client.post(
+            reverse("reservations:accept", args=[reservation.pk]),
+        )
+
+        reservation.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(reservation.status, Reservation.Status.PENDING)
+
+    def test_capacite_ne_peut_pas_descendre_sous_les_places_occupees(self):
+        slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+        Reservation.objects.create(
+            slot=slot,
+            first_name="Grand",
+            last_name="Groupe",
+            email="groupe@example.test",
+            phone="020000001",
+            party_size=8,
+        )
+        self.restaurant.capacity = 7
+
+        with self.assertRaises(ValidationError):
+            self.restaurant.full_clean()

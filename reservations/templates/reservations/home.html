@@ -16,6 +16,9 @@
 
 <section aria-labelledby="slots-title">
     <h2 id="slots-title">Créneaux du {{ selected_date|date:'d/m/Y' }}</h2>
+    {% if not date_allowed %}
+        <p class="empty">Choisis une date autorisée entre aujourd’hui et les 14 prochains jours.</p>
+    {% else %}
     <div class="slot-list">
     {% for slot in slots %}
         <article class="slot-card">
@@ -33,6 +36,7 @@
         <p class="empty">Aucun créneau disponible pour cette date.</p>
     {% endfor %}
     </div>
+    {% endif %}
 </section>
 {% else %}
     <h1>Restaurant indisponible</h1>
