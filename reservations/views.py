@@ -1,10 +1,14 @@
 from datetime import timedelta
 
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.views.decorators.http import require_POST
 
 from .forms import ReservationForm
 from .models import Reservation, Restaurant, Slot
@@ -65,4 +69,85 @@ def reservation_detail(request, reference):
         request,
         "reservations/reservation_detail.html",
         {"reservation": reservation},
+    )
+
+
+def owned_restaurant(user):
+    return get_object_or_404(Restaurant, owner=user, active=True)
+
+
+@login_required
+def dashboard(request):
+    restaurant = owned_restaurant(request.user)
+    reservations = Reservation.objects.filter(
+        slot__restaurant=restaurant,
+    ).select_related("slot")
+    return render(
+        request,
+        "reservations/dashboard.html",
+        {
+            "restaurant": restaurant,
+            "reservations": reservations,
+            "pending_count": reservations.filter(
+                status=Reservation.Status.PENDING,
+            ).count(),
+            "accepted_count": reservations.filter(
+                status=Reservation.Status.ACCEPTED,
+            ).count(),
+        },
+    )
+
+
+@login_required
+def manager_reservation_detail(request, reservation_id):
+    restaurant = owned_restaurant(request.user)
+    reservation = get_object_or_404(
+        Reservation.objects.select_related("slot"),
+        pk=reservation_id,
+        slot__restaurant=restaurant,
+    )
+    return render(
+        request,
+        "reservations/manager_reservation_detail.html",
+        {"reservation": reservation},
+    )
+
+
+def update_reservation_status(request, reservation_id, action):
+    restaurant = owned_restaurant(request.user)
+    with transaction.atomic():
+        reservation = get_object_or_404(
+            Reservation.objects.select_for_update().select_related("slot"),
+            pk=reservation_id,
+            slot__restaurant=restaurant,
+        )
+        try:
+            action(reservation)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+        else:
+            messages.success(request, "La demande a bien été mise à jour.")
+    return redirect(
+        "reservations:manager_reservation_detail",
+        reservation_id=reservation.pk,
+    )
+
+
+@login_required
+@require_POST
+def accept_reservation(request, reservation_id):
+    return update_reservation_status(
+        request,
+        reservation_id,
+        lambda reservation: reservation.accept(),
+    )
+
+
+@login_required
+@require_POST
+def refuse_reservation(request, reservation_id):
+    return update_reservation_status(
+        request,
+        reservation_id,
+        lambda reservation: reservation.refuse(),
     )

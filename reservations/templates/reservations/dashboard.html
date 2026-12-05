@@ -1,0 +1,35 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Espace restaurateur</p>
+        <h1>{{ restaurant.name }}</h1>
+    </div>
+</section>
+<section class="stats" aria-label="Résumé des réservations">
+    <article><strong>{{ pending_count }}</strong><span>En attente</span></article>
+    <article><strong>{{ accepted_count }}</strong><span>Acceptées</span></article>
+</section>
+<section>
+    <h2>Réservations</h2>
+    {% if reservations %}
+        <div class="manager-list">
+            {% for reservation in reservations %}
+            <article class="manager-row">
+                <div>
+                    <strong>{{ reservation.first_name }} {{ reservation.last_name }}</strong>
+                    <p>{{ reservation.slot.date|date:'d/m/Y' }} · {{ reservation.slot.start_time|time:'H:i' }} · {{ reservation.party_size }} personne{{ reservation.party_size|pluralize }}</p>
+                </div>
+                <div class="manager-actions">
+                    <span class="badge status-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+                    <a class="button secondary" href="{% url 'reservations:manager_reservation_detail' reservation.pk %}">Voir {{ reservation.reference }}</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty">Aucune réservation pour le moment.</p>
+    {% endif %}
+</section>
+{% endblock %}

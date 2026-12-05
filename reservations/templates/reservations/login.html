@@ -1,0 +1,24 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Connexion restaurateur{% endblock %}
+{% block content %}
+<section class="form-card auth-card">
+    <p class="eyebrow">Espace professionnel</p>
+    <h1>Connexion restaurateur</h1>
+    {% if form.non_field_errors %}
+        <div class="error">Identifiant ou mot de passe incorrect.</div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="field">
+            <label for="{{ form.username.id_for_label }}">Identifiant</label>
+            {{ form.username }}
+        </div>
+        <div class="field">
+            <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+            {{ form.password }}
+        </div>
+        <button type="submit">Se connecter</button>
+    </form>
+</section>
+{% endblock %}

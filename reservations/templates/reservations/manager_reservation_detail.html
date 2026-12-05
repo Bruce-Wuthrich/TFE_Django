@@ -1,0 +1,31 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Détail de la réservation{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'reservations:dashboard' %}">← Retour au tableau de bord</a>
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Réservation {{ reservation.reference }}</p>
+        <h1>{{ reservation.first_name }} {{ reservation.last_name }}</h1>
+    </div>
+    <span class="badge status-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+</section>
+<dl class="details">
+    <div><dt>Date</dt><dd>{{ reservation.slot.date|date:'d/m/Y' }}</dd></div>
+    <div><dt>Créneau</dt><dd>{{ reservation.slot.start_time|time:'H:i' }}–{{ reservation.slot.end_time|time:'H:i' }}</dd></div>
+    <div><dt>Personnes</dt><dd>{{ reservation.party_size }}</dd></div>
+    <div><dt>Courriel</dt><dd>{{ reservation.email }}</dd></div>
+    <div><dt>Téléphone</dt><dd>{{ reservation.phone }}</dd></div>
+</dl>
+{% if reservation.status == 'pending' %}
+<div class="decision-actions">
+    <form method="post" action="{% url 'reservations:accept' reservation.pk %}">
+        {% csrf_token %}
+        <button type="submit">Accepter</button>
+    </form>
+    <form method="post" action="{% url 'reservations:refuse' reservation.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="danger">Refuser</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

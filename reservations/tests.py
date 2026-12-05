@@ -307,3 +307,114 @@ class PublicBookingTests(TestCase):
         self.assertContains(response, reservation.reference)
         self.assertNotContains(response, "secret@example.test")
         self.assertNotContains(response, "+32 400 00 00 00")
+
+
+class RestaurateurAreaTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="restaurateur",
+            password="mot-de-passe-test",
+        )
+        self.restaurant = Restaurant.objects.create(
+            owner=self.user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=6,
+        )
+        self.slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+        self.reservation = Reservation.objects.create(
+            slot=self.slot,
+            first_name="Bruce",
+            last_name="Wuthrich",
+            email="bruce@example.test",
+            phone="+32 400 00 00 00",
+            party_size=4,
+        )
+
+    def test_le_tableau_de_bord_demande_une_connexion(self):
+        response = self.client.get(reverse("reservations:dashboard"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('reservations:login')}?next={reverse('reservations:dashboard')}",
+        )
+
+    def test_le_restaurateur_peut_se_connecter(self):
+        response = self.client.post(
+            reverse("reservations:login"),
+            {"username": "restaurateur", "password": "mot-de-passe-test"},
+        )
+
+        self.assertRedirects(response, reverse("reservations:dashboard"))
+
+    def test_le_tableau_de_bord_affiche_les_demandes(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("reservations:dashboard"))
+
+        self.assertContains(response, self.reservation.reference)
+        self.assertContains(response, "Bruce Wuthrich")
+        self.assertContains(response, "En attente")
+
+    def test_le_restaurateur_peut_accepter_une_demande(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("reservations:accept", args=[self.reservation.pk]),
+        )
+
+        self.reservation.refresh_from_db()
+        self.assertRedirects(
+            response,
+            reverse("reservations:manager_reservation_detail", args=[self.reservation.pk]),
+        )
+        self.assertEqual(self.reservation.status, Reservation.Status.ACCEPTED)
+
+    def test_le_restaurateur_peut_refuser_et_liberer_les_places(self):
+        self.client.force_login(self.user)
+
+        self.client.post(reverse("reservations:refuse", args=[self.reservation.pk]))
+
+        self.reservation.refresh_from_db()
+        self.assertEqual(self.reservation.status, Reservation.Status.REFUSED)
+        self.assertEqual(self.slot.remaining_places, 6)
+
+    def test_un_autre_restaurateur_ne_peut_pas_voir_la_demande(self):
+        other_user = get_user_model().objects.create_user(
+            username="autre",
+            password="mot-de-passe-test",
+        )
+        Restaurant.objects.create(
+            owner=other_user,
+            name="Autre restaurant",
+            address="Autre adresse",
+            phone="030000000",
+            email="autre@example.test",
+            capacity=10,
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.get(
+            reverse(
+                "reservations:manager_reservation_detail",
+                args=[self.reservation.pk],
+            ),
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_une_decision_refuse_les_requetes_get(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse("reservations:accept", args=[self.reservation.pk]),
+        )
+
+        self.assertEqual(response.status_code, 405)

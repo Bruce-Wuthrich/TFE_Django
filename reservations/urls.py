@@ -1,3 +1,4 @@
+from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
@@ -6,6 +7,31 @@ app_name = "reservations"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path(
+        "connexion/",
+        auth_views.LoginView.as_view(
+            template_name="reservations/login.html",
+            redirect_authenticated_user=True,
+        ),
+        name="login",
+    ),
+    path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
+    path("gestion/", views.dashboard, name="dashboard"),
+    path(
+        "gestion/reservation/<int:reservation_id>/",
+        views.manager_reservation_detail,
+        name="manager_reservation_detail",
+    ),
+    path(
+        "gestion/reservation/<int:reservation_id>/accepter/",
+        views.accept_reservation,
+        name="accept",
+    ),
+    path(
+        "gestion/reservation/<int:reservation_id>/refuser/",
+        views.refuse_reservation,
+        name="refuse",
+    ),
     path("reserver/<int:slot_id>/", views.book, name="book"),
     path(
         "reservation/<str:reference>/",
