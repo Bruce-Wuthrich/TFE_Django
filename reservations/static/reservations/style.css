@@ -54,4 +54,6 @@ button,.button { display:inline-block; padding:.75rem 1rem; border:0; border-rad
 .status-refused,.status-cancelled { background:#fbe2e2; color:#8b2525; }
 button.danger { background:#9b2c2c; }
 .message { padding:1rem; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+.cancel-form { margin:1rem 0; padding:1rem; border:1px solid #e8b4b4; border-radius:12px; background:#fff7f7; }
+.cancel-form p { margin-top:0; }
 @media (max-width:600px) { .site-header { align-items:flex-start; } .site-header,.site-header nav,.manager-row,.manager-actions,.page-heading { align-items:stretch; flex-direction:column; } .slot-card { align-items:flex-start; flex-direction:column; } .slot-card .button,.manager-actions .button { width:100%; text-align:center; } .details div { grid-template-columns:1fr; gap:.15rem; } .stats { grid-template-columns:1fr; } }

@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
-from .forms import ReservationForm
+from .forms import ReferenceLookupForm, ReservationForm
 from .models import Reservation, Restaurant, Slot
 
 
@@ -63,12 +63,48 @@ def book(request, slot_id):
 def reservation_detail(request, reference):
     reservation = get_object_or_404(
         Reservation.objects.select_related("slot", "slot__restaurant"),
-        reference=reference,
+        reference=reference.upper(),
     )
     return render(
         request,
         "reservations/reservation_detail.html",
         {"reservation": reservation},
+    )
+
+
+def tracking(request):
+    form = ReferenceLookupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        reference = form.cleaned_data["reference"]
+        if Reservation.objects.filter(reference=reference).exists():
+            return redirect(
+                "reservations:reservation_detail",
+                reference=reference,
+            )
+        form.add_error("reference", "Référence introuvable.")
+    return render(
+        request,
+        "reservations/tracking.html",
+        {"form": form},
+    )
+
+
+@require_POST
+def cancel_reservation(request, reference):
+    with transaction.atomic():
+        reservation = get_object_or_404(
+            Reservation.objects.select_for_update().select_related("slot"),
+            reference=reference.upper(),
+        )
+        try:
+            reservation.cancel()
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+        else:
+            messages.success(request, "La réservation a bien été annulée.")
+    return redirect(
+        "reservations:reservation_detail",
+        reference=reservation.reference,
     )
 
 

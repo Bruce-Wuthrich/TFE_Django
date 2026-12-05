@@ -418,3 +418,114 @@ class RestaurateurAreaTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 405)
+
+
+class PublicTrackingTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(username="restaurateur")
+        self.restaurant = Restaurant.objects.create(
+            owner=user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=6,
+        )
+        self.slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+        self.reservation = Reservation.objects.create(
+            slot=self.slot,
+            first_name="Bruce",
+            last_name="Wuthrich",
+            email="bruce@example.test",
+            phone="+32 400 00 00 00",
+            party_size=4,
+        )
+
+    def test_la_page_de_suivi_affiche_le_formulaire(self):
+        response = self.client.get(reverse("reservations:tracking"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Gérer ma réservation")
+        self.assertContains(response, "Référence")
+
+    def test_une_reference_valide_redirige_vers_la_reservation(self):
+        response = self.client.post(
+            reverse("reservations:tracking"),
+            {"reference": self.reservation.reference.lower()},
+        )
+
+        self.assertRedirects(
+            response,
+            reverse(
+                "reservations:reservation_detail",
+                args=[self.reservation.reference],
+            ),
+        )
+
+    def test_une_reference_inconnue_ne_divulgue_aucune_donnee(self):
+        response = self.client.post(
+            reverse("reservations:tracking"),
+            {"reference": "RZV-INCONNUE0000"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Référence introuvable")
+        self.assertNotContains(response, "Bruce")
+        self.assertNotContains(response, "bruce@example.test")
+
+    def test_le_client_peut_annuler_avant_24_heures(self):
+        response = self.client.post(
+            reverse(
+                "reservations:cancel",
+                args=[self.reservation.reference],
+            ),
+        )
+
+        self.reservation.refresh_from_db()
+        self.assertRedirects(
+            response,
+            reverse(
+                "reservations:reservation_detail",
+                args=[self.reservation.reference],
+            ),
+        )
+        self.assertEqual(self.reservation.status, Reservation.Status.CANCELLED)
+        self.assertEqual(self.slot.remaining_places, 6)
+
+    def test_annulation_est_bloquee_a_moins_de_24_heures(self):
+        target = timezone.localtime() + timedelta(hours=23)
+        late_slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=target.date(),
+            start_time=target.time(),
+            end_time=(target + timedelta(hours=2)).time(),
+        )
+        reservation = Reservation.objects.create(
+            slot=late_slot,
+            first_name="Client",
+            last_name="Tardif",
+            email="client@example.test",
+            phone="020000001",
+            party_size=2,
+        )
+
+        response = self.client.post(
+            reverse("reservations:cancel", args=[reservation.reference]),
+            follow=True,
+        )
+
+        reservation.refresh_from_db()
+        self.assertEqual(reservation.status, Reservation.Status.PENDING)
+        self.assertContains(response, "ne peut plus être annulée")
+
+    def test_annulation_refuse_les_requetes_get(self):
+        response = self.client.get(
+            reverse("reservations:cancel", args=[self.reservation.reference]),
+        )
+
+        self.assertEqual(response.status_code, 405)

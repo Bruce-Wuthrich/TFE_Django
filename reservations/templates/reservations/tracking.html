@@ -1,0 +1,18 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Gérer ma réservation{% endblock %}
+{% block content %}
+<section class="form-card auth-card">
+    <p class="eyebrow">Suivi sans compte</p>
+    <h1>Gérer ma réservation</h1>
+    <p class="help">Entre la référence reçue lors de ta demande.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="field">
+            <label for="{{ form.reference.id_for_label }}">Référence</label>
+            {{ form.reference }}
+            {% for error in form.reference.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+        <button type="submit">Afficher ma réservation</button>
+    </form>
+</section>
+{% endblock %}

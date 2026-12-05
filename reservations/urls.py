@@ -7,6 +7,7 @@ app_name = "reservations"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("suivi/", views.tracking, name="tracking"),
     path(
         "connexion/",
         auth_views.LoginView.as_view(
@@ -37,5 +38,10 @@ urlpatterns = [
         "reservation/<str:reference>/",
         views.reservation_detail,
         name="reservation_detail",
+    ),
+    path(
+        "reservation/<str:reference>/annuler/",
+        views.cancel_reservation,
+        name="cancel",
     ),
 ]

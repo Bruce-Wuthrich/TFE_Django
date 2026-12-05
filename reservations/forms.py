@@ -14,3 +14,19 @@ class ReservationForm(forms.ModelForm):
             "phone": forms.TextInput(attrs={"autocomplete": "tel"}),
             "party_size": forms.NumberInput(attrs={"min": 1}),
         }
+
+
+class ReferenceLookupForm(forms.Form):
+    reference = forms.CharField(
+        label="Référence",
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={
+                "autocomplete": "off",
+                "placeholder": "RZV-XXXXXXXXXXXX",
+            },
+        ),
+    )
+
+    def clean_reference(self):
+        return self.cleaned_data["reference"].strip().upper()
