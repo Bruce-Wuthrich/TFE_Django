@@ -1,0 +1,221 @@
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from datetime import time, timedelta
+
+from django.test import TestCase
+from django.utils import timezone
+
+from .models import Reservation, Restaurant, Slot
+
+
+class RestaurantModelTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="restaurateur",
+            password="mot-de-passe-test",
+        )
+
+    def test_la_capacite_doit_etre_superieure_a_zero(self):
+        restaurant = Restaurant(
+            owner=self.user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=0,
+        )
+
+        with self.assertRaises(ValidationError):
+            restaurant.full_clean()
+
+    def test_un_restaurant_valide_peut_etre_enregistre(self):
+        restaurant = Restaurant(
+            owner=self.user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=50,
+        )
+
+        restaurant.full_clean()
+        restaurant.save()
+
+        self.assertEqual(str(restaurant), "Bistro Horizon")
+        self.assertTrue(restaurant.active)
+
+
+class SlotModelTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(
+            username="restaurateur",
+            password="mot-de-passe-test",
+        )
+        self.restaurant = Restaurant.objects.create(
+            owner=user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=50,
+        )
+        self.date = timezone.localdate() + timedelta(days=2)
+
+    def test_l_heure_de_fin_doit_etre_apres_le_debut(self):
+        slot = Slot(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(18, 0),
+            end_time=time(17, 0),
+        )
+
+        with self.assertRaises(ValidationError):
+            slot.full_clean()
+
+    def test_un_creneau_ne_peut_pas_depasser_trois_heures(self):
+        slot = Slot(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(18, 0),
+            end_time=time(21, 30),
+        )
+
+        with self.assertRaises(ValidationError):
+            slot.full_clean()
+
+    def test_deux_creneaux_ne_peuvent_pas_se_chevaucher(self):
+        Slot.objects.create(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(18, 0),
+            end_time=time(20, 0),
+        )
+        second_slot = Slot(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(19, 0),
+            end_time=time(21, 0),
+        )
+
+        with self.assertRaises(ValidationError):
+            second_slot.full_clean()
+
+    def test_deux_creneaux_qui_se_suivent_sont_valides(self):
+        Slot.objects.create(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(18, 0),
+            end_time=time(20, 0),
+        )
+        second_slot = Slot(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(20, 0),
+            end_time=time(22, 0),
+        )
+
+        second_slot.full_clean()
+
+
+class ReservationModelTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(
+            username="restaurateur",
+            password="mot-de-passe-test",
+        )
+        self.restaurant = Restaurant.objects.create(
+            owner=user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=6,
+        )
+        self.slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+
+    def make_reservation(self, **changes):
+        values = {
+            "slot": self.slot,
+            "first_name": "Bruce",
+            "last_name": "Wuthrich",
+            "email": "bruce@example.test",
+            "phone": "+32 400 00 00 00",
+            "party_size": 2,
+        }
+        values.update(changes)
+        return Reservation(**values)
+
+    def test_une_reference_unique_est_creee_automatiquement(self):
+        first = self.make_reservation()
+        second = self.make_reservation()
+
+        self.assertTrue(first.reference.startswith("RZV-"))
+        self.assertNotEqual(first.reference, second.reference)
+
+    def test_le_nombre_de_personnes_doit_etre_superieur_a_zero(self):
+        reservation = self.make_reservation(party_size=0)
+
+        with self.assertRaises(ValidationError):
+            reservation.full_clean()
+
+    def test_la_capacite_restante_ne_peut_pas_etre_depassee(self):
+        Reservation.objects.create(
+            slot=self.slot,
+            first_name="Alice",
+            last_name="Test",
+            email="alice@example.test",
+            phone="010000000",
+            party_size=4,
+        )
+        reservation = self.make_reservation(party_size=3)
+
+        with self.assertRaises(ValidationError):
+            reservation.full_clean()
+
+    def test_une_reservation_en_attente_bloque_les_places(self):
+        Reservation.objects.create(
+            slot=self.slot,
+            first_name="Alice",
+            last_name="Test",
+            email="alice@example.test",
+            phone="010000000",
+            party_size=4,
+        )
+
+        self.assertEqual(self.slot.remaining_places, 2)
+
+    def test_une_reservation_refusee_libere_les_places(self):
+        Reservation.objects.create(
+            slot=self.slot,
+            first_name="Alice",
+            last_name="Test",
+            email="alice@example.test",
+            phone="010000000",
+            party_size=4,
+            status=Reservation.Status.REFUSED,
+        )
+
+        self.assertEqual(self.slot.remaining_places, 6)
+
+    def test_annulation_autorisee_exactement_vingt_quatre_heures_avant(self):
+        reservation = self.make_reservation()
+        now = self.slot.start_at - timedelta(hours=24)
+
+        self.assertTrue(reservation.can_cancel(now=now))
+
+    def test_annulation_refusee_a_moins_de_vingt_quatre_heures(self):
+        reservation = self.make_reservation()
+        now = self.slot.start_at - timedelta(hours=23, minutes=59)
+
+        self.assertFalse(reservation.can_cancel(now=now))
+
+    def test_seule_une_demande_en_attente_peut_etre_acceptee(self):
+        reservation = self.make_reservation(status=Reservation.Status.REFUSED)
+
+        with self.assertRaises(ValidationError):
+            reservation.accept()

@@ -1,0 +1,449 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "hermes-agent",
+  "elements": [
+    {
+      "type": "text",
+      "id": "t_3dad14c7",
+      "x": 45,
+      "y": 25,
+      "width": 654.16,
+      "height": 42.5,
+      "text": "Schéma conceptuel — MVP un restaurant",
+      "originalText": "Schéma conceptuel — MVP un restaurant",
+      "fontSize": 34,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "text",
+      "id": "t_1ed76cf5",
+      "x": 45,
+      "y": 72,
+      "width": 326.04,
+      "height": 23.75,
+      "text": "Candidats à valider avant le code",
+      "originalText": "Candidats à valider avant le code",
+      "fontSize": 19,
+      "fontFamily": 2,
+      "strokeColor": "#667085",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "rectangle",
+      "id": "r_423b1e29",
+      "x": 70,
+      "y": 170,
+      "width": 300,
+      "height": 260,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 3,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r_f3abd9e6",
+      "x": 70,
+      "y": 170,
+      "width": 300,
+      "height": 55,
+      "backgroundColor": "#dbeafe",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "t_597bd647",
+      "x": 88,
+      "y": 185,
+      "width": 274.56,
+      "height": 27.5,
+      "text": "Utilisateur restaurateur",
+      "originalText": "Utilisateur restaurateur",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "text",
+      "id": "t_165c57c8",
+      "x": 88,
+      "y": 245,
+      "width": 515.84,
+      "height": 20.0,
+      "text": "id\nidentifiant\nmot de passe géré par Django\nrôle / permissions",
+      "originalText": "id\nidentifiant\nmot de passe géré par Django\nrôle / permissions",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "rectangle",
+      "id": "r_92fc8354",
+      "x": 470,
+      "y": 170,
+      "width": 300,
+      "height": 290,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 3,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r_cdafa481",
+      "x": 470,
+      "y": 170,
+      "width": 300,
+      "height": 55,
+      "backgroundColor": "#dcfce7",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "t_7dac4a92",
+      "x": 488,
+      "y": 185,
+      "width": 114.4,
+      "height": 27.5,
+      "text": "Restaurant",
+      "originalText": "Restaurant",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "text",
+      "id": "t_d75f6505",
+      "x": 488,
+      "y": 245,
+      "width": 399.36,
+      "height": 20.0,
+      "text": "id\nnom\nadresse\ntéléphone\ncourriel\ncapacité\nactif",
+      "originalText": "id\nnom\nadresse\ntéléphone\ncourriel\ncapacité\nactif",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "rectangle",
+      "id": "r_ce5333fb",
+      "x": 870,
+      "y": 170,
+      "width": 300,
+      "height": 290,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 3,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r_ab955a72",
+      "x": 870,
+      "y": 170,
+      "width": 300,
+      "height": 55,
+      "backgroundColor": "#fef3c7",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "t_2641f183",
+      "x": 888,
+      "y": 185,
+      "width": 80.08,
+      "height": 27.5,
+      "text": "Créneau",
+      "originalText": "Créneau",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "text",
+      "id": "t_85c9bb37",
+      "x": 888,
+      "y": 245,
+      "width": 432.64,
+      "height": 20.0,
+      "text": "id\nrestaurant\ndate\nheure de début\nheure de fin\nactif",
+      "originalText": "id\nrestaurant\ndate\nheure de début\nheure de fin\nactif",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "rectangle",
+      "id": "r_1e8fcfe4",
+      "x": 1190,
+      "y": 150,
+      "width": 280,
+      "height": 400,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 3,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "rectangle",
+      "id": "r_dbd5bae7",
+      "x": 1190,
+      "y": 150,
+      "width": 280,
+      "height": 55,
+      "backgroundColor": "#fee2e2",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "t_dcc6d594",
+      "x": 1208,
+      "y": 165,
+      "width": 125.84,
+      "height": 27.5,
+      "text": "Réservation",
+      "originalText": "Réservation",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "text",
+      "id": "t_5bc18a0b",
+      "x": 1208,
+      "y": 225,
+      "width": 898.5600000000001,
+      "height": 20.0,
+      "text": "id\ncréneau\nprénom / nom\ncourriel / téléphone\nnombre de personnes\nstatut\nréférence sécurisée\ndate de création",
+      "originalText": "id\ncréneau\nprénom / nom\ncourriel / téléphone\nnombre de personnes\nstatut\nréférence sécurisée\ndate de création",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "arrow",
+      "id": "l_f7b031d2",
+      "x": 370,
+      "y": 300,
+      "width": 100,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          100,
+          0
+        ]
+      ],
+      "strokeColor": "#2563eb",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "strokeStyle": "solid",
+      "endArrowhead": "arrow"
+    },
+    {
+      "type": "text",
+      "id": "t_69eedf48",
+      "x": 390,
+      "y": 270,
+      "width": 44.2,
+      "height": 21.25,
+      "text": "1 — 1",
+      "originalText": "1 — 1",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#2563eb",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "arrow",
+      "id": "l_87d35ff3",
+      "x": 770,
+      "y": 315,
+      "width": 100,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          100,
+          0
+        ]
+      ],
+      "strokeColor": "#2563eb",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "strokeStyle": "solid",
+      "endArrowhead": "arrow"
+    },
+    {
+      "type": "text",
+      "id": "t_1add4d35",
+      "x": 790,
+      "y": 285,
+      "width": 44.2,
+      "height": 21.25,
+      "text": "1 — N",
+      "originalText": "1 — N",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#2563eb",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "arrow",
+      "id": "l_c6f6a029",
+      "x": 1170,
+      "y": 315,
+      "width": 20,
+      "height": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ],
+      "strokeColor": "#2563eb",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "strokeStyle": "solid",
+      "endArrowhead": "arrow"
+    },
+    {
+      "type": "text",
+      "id": "t_a8ced348",
+      "x": 1128,
+      "y": 280,
+      "width": 44.2,
+      "height": 21.25,
+      "text": "1 — N",
+      "originalText": "1 — N",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "strokeColor": "#2563eb",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "rectangle",
+      "id": "r_883a8fe6",
+      "x": 70,
+      "y": 620,
+      "width": 1400,
+      "height": 240,
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeColor": "#475467",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "type": "text",
+      "id": "t_dd301e9d",
+      "x": 92,
+      "y": 642,
+      "width": 320.32,
+      "height": 27.5,
+      "text": "Règles à rattacher au schéma",
+      "originalText": "Règles à rattacher au schéma",
+      "fontSize": 22,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    },
+    {
+      "type": "text",
+      "id": "t_5ddb57f5",
+      "x": 100,
+      "y": 690,
+      "width": 3203.2000000000003,
+      "height": 20.0,
+      "text": "• capacité > 0 ; nombre de personnes > 0\n• date réservable : aujourd’hui à J+14 ; minimum 3 h avant\n• durée du créneau : > 0 et ≤ 3 h ; aucun chevauchement\n• statuts : en attente, acceptée, refusée, annulée\n• en attente / acceptée bloquent les places ; refusée / annulée les libèrent\n• référence unique et difficile à deviner ; client sans compte\n• annulation autorisée si délai ≥ 24 h",
+      "originalText": "• capacité > 0 ; nombre de personnes > 0\n• date réservable : aujourd’hui à J+14 ; minimum 3 h avant\n• durée du créneau : > 0 et ≤ 3 h ; aucun chevauchement\n• statuts : en attente, acceptée, refusée, annulée\n• en attente / acceptée bloquent les places ; refusée / annulée les libèrent\n• référence unique et difficile à deviner ; client sans compte\n• annulation autorisée si délai ≥ 24 h",
+      "fontSize": 16,
+      "fontFamily": 2,
+      "strokeColor": "#1f2937",
+      "autoResize": true,
+      "roughness": 0
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#f5f7fa",
+    "gridSize": null
+  }
+}
