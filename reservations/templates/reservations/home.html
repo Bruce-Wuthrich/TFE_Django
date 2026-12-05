@@ -1,0 +1,41 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Restaurant et créneaux{% endblock %}
+{% block content %}
+{% if restaurant %}
+<section class="hero">
+    <p class="eyebrow">Réservation en ligne</p>
+    <h1>{{ restaurant.name }}</h1>
+    <p>{{ restaurant.address }} · {{ restaurant.phone }}</p>
+</section>
+
+<form class="date-form" method="get">
+    <label for="date">Choisir une date</label>
+    <input id="date" name="date" type="date" value="{{ selected_date|date:'Y-m-d' }}" min="{{ min_date|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}">
+    <button type="submit">Afficher</button>
+</form>
+
+<section aria-labelledby="slots-title">
+    <h2 id="slots-title">Créneaux du {{ selected_date|date:'d/m/Y' }}</h2>
+    <div class="slot-list">
+    {% for slot in slots %}
+        <article class="slot-card">
+            <div>
+                <strong>{{ slot.start_time|time:'H:i' }}–{{ slot.end_time|time:'H:i' }}</strong>
+                <p>{{ slot.remaining_places }} place{{ slot.remaining_places|pluralize }} restante{{ slot.remaining_places|pluralize }}</p>
+            </div>
+            {% if slot.remaining_places > 0 and slot.is_bookable %}
+                <a class="button" href="{% url 'reservations:book' slot.pk %}">Choisir</a>
+            {% else %}
+                <span class="badge">Indisponible</span>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p class="empty">Aucun créneau disponible pour cette date.</p>
+    {% endfor %}
+    </div>
+</section>
+{% else %}
+    <h1>Restaurant indisponible</h1>
+    <p>Aucun restaurant actif n’est configuré.</p>
+{% endif %}
+{% endblock %}

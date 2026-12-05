@@ -1,0 +1,24 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Réservation à tout prix{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'reservations/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'reservations:home' %}">Réservation à tout prix</a>
+        <nav aria-label="Navigation principale">
+            <a href="{% url 'reservations:home' %}">Accueil</a>
+        </nav>
+    </header>
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

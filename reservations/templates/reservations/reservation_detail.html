@@ -1,0 +1,18 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Suivi de la réservation{% endblock %}
+{% block content %}
+<section class="confirmation">
+    <p class="eyebrow">Demande enregistrée</p>
+    <h1>{{ reservation.get_status_display }}</h1>
+    <p>Conserve bien cette référence :</p>
+    <p class="reference">{{ reservation.reference }}</p>
+</section>
+<dl class="details">
+    <div><dt>Restaurant</dt><dd>{{ reservation.slot.restaurant.name }}</dd></div>
+    <div><dt>Date</dt><dd>{{ reservation.slot.date|date:'d/m/Y' }}</dd></div>
+    <div><dt>Créneau</dt><dd>{{ reservation.slot.start_time|time:'H:i' }}–{{ reservation.slot.end_time|time:'H:i' }}</dd></div>
+    <div><dt>Personnes</dt><dd>{{ reservation.party_size }}</dd></div>
+    <div><dt>Statut</dt><dd>{{ reservation.get_status_display }}</dd></div>
+</dl>
+<a class="button secondary" href="{% url 'reservations:home' %}">Retour à l’accueil</a>
+{% endblock %}

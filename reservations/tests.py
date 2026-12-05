@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from datetime import time, timedelta
 
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from .models import Reservation, Restaurant, Slot
@@ -219,3 +220,90 @@ class ReservationModelTests(TestCase):
 
         with self.assertRaises(ValidationError):
             reservation.accept()
+
+
+class PublicBookingTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(
+            username="restaurateur",
+            password="mot-de-passe-test",
+        )
+        self.restaurant = Restaurant.objects.create(
+            owner=user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=6,
+        )
+        self.slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+
+    def test_l_accueil_affiche_le_restaurant_et_les_creneaux(self):
+        response = self.client.get(
+            reverse("reservations:home"),
+            {"date": self.slot.date.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Bistro Horizon")
+        self.assertContains(response, "18:00")
+        self.assertContains(response, "6 places")
+
+    def test_un_formulaire_valide_cree_une_demande_en_attente(self):
+        response = self.client.post(
+            reverse("reservations:book", args=[self.slot.pk]),
+            {
+                "first_name": "Bruce",
+                "last_name": "Wuthrich",
+                "email": "bruce@example.test",
+                "phone": "+32 400 00 00 00",
+                "party_size": 4,
+            },
+        )
+
+        reservation = Reservation.objects.get()
+        self.assertRedirects(
+            response,
+            reverse("reservations:reservation_detail", args=[reservation.reference]),
+        )
+        self.assertEqual(reservation.status, Reservation.Status.PENDING)
+        self.assertEqual(self.slot.remaining_places, 2)
+
+    def test_le_formulaire_refuse_un_groupe_trop_grand(self):
+        response = self.client.post(
+            reverse("reservations:book", args=[self.slot.pk]),
+            {
+                "first_name": "Bruce",
+                "last_name": "Wuthrich",
+                "email": "bruce@example.test",
+                "phone": "+32 400 00 00 00",
+                "party_size": 7,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Il ne reste pas assez de places")
+        self.assertFalse(Reservation.objects.exists())
+
+    def test_la_confirmation_ne_montre_pas_les_coordonnees_du_client(self):
+        reservation = Reservation.objects.create(
+            slot=self.slot,
+            first_name="Bruce",
+            last_name="Wuthrich",
+            email="secret@example.test",
+            phone="+32 400 00 00 00",
+            party_size=2,
+        )
+
+        response = self.client.get(
+            reverse("reservations:reservation_detail", args=[reservation.reference]),
+        )
+
+        self.assertContains(response, reservation.reference)
+        self.assertNotContains(response, "secret@example.test")
+        self.assertNotContains(response, "+32 400 00 00 00")
