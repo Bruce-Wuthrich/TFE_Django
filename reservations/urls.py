@@ -18,6 +18,13 @@ urlpatterns = [
     ),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("gestion/", views.dashboard, name="dashboard"),
+    path("gestion/creneaux/", views.slot_list, name="slot_list"),
+    path("gestion/creneaux/ajouter/", views.slot_create, name="slot_create"),
+    path(
+        "gestion/creneaux/<int:slot_id>/changer-etat/",
+        views.slot_toggle,
+        name="slot_toggle",
+    ),
     path(
         "gestion/reservation/<int:reservation_id>/",
         views.manager_reservation_detail,

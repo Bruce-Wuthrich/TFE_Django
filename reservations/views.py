@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
-from .forms import ReferenceLookupForm, ReservationForm
+from .forms import ReferenceLookupForm, ReservationForm, SlotForm
 from .models import Reservation, Restaurant, Slot
 
 
@@ -136,6 +136,45 @@ def dashboard(request):
             ).count(),
         },
     )
+
+
+@login_required
+def slot_list(request):
+    restaurant = owned_restaurant(request.user)
+    slots = restaurant.slots.order_by("date", "start_time")
+    return render(
+        request,
+        "reservations/slot_list.html",
+        {"restaurant": restaurant, "slots": slots},
+    )
+
+
+@login_required
+def slot_create(request):
+    restaurant = owned_restaurant(request.user)
+    form = SlotForm(request.POST or None)
+    form.instance.restaurant = restaurant
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Le créneau a bien été ajouté.")
+        return redirect("reservations:slot_list")
+    return render(
+        request,
+        "reservations/slot_form.html",
+        {"form": form, "restaurant": restaurant},
+    )
+
+
+@login_required
+@require_POST
+def slot_toggle(request, slot_id):
+    restaurant = owned_restaurant(request.user)
+    slot = get_object_or_404(Slot, pk=slot_id, restaurant=restaurant)
+    slot.active = not slot.active
+    slot.save(update_fields=["active"])
+    state = "activé" if slot.active else "désactivé"
+    messages.success(request, f"Le créneau a bien été {state}.")
+    return redirect("reservations:slot_list")
 
 
 @login_required

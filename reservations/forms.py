@@ -1,6 +1,7 @@
 from django import forms
+from django.utils import timezone
 
-from .models import Reservation
+from .models import Reservation, Slot
 
 
 class ReservationForm(forms.ModelForm):
@@ -14,6 +15,23 @@ class ReservationForm(forms.ModelForm):
             "phone": forms.TextInput(attrs={"autocomplete": "tel"}),
             "party_size": forms.NumberInput(attrs={"min": 1}),
         }
+
+
+class SlotForm(forms.ModelForm):
+    class Meta:
+        model = Slot
+        fields = ["date", "start_time", "end_time"]
+        widgets = {
+            "date": forms.DateInput(attrs={"type": "date"}),
+            "start_time": forms.TimeInput(attrs={"type": "time"}),
+            "end_time": forms.TimeInput(attrs={"type": "time"}),
+        }
+
+    def clean_date(self):
+        slot_date = self.cleaned_data["date"]
+        if slot_date < timezone.localdate():
+            raise forms.ValidationError("La date ne peut pas être passée.")
+        return slot_date
 
 
 class ReferenceLookupForm(forms.Form):

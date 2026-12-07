@@ -6,7 +6,12 @@
         <p class="eyebrow">Espace restaurateur</p>
         <h1>{{ restaurant.name }}</h1>
     </div>
+    <a class="button" href="{% url 'reservations:slot_create' %}">Nouveau créneau</a>
 </section>
+<nav class="manager-nav" aria-label="Navigation restaurateur">
+    <a href="{% url 'reservations:dashboard' %}" aria-current="page">Réservations</a>
+    <a href="{% url 'reservations:slot_list' %}">Tous les créneaux</a>
+</nav>
 <section class="stats" aria-label="Résumé des réservations">
     <article><strong>{{ pending_count }}</strong><span>En attente</span></article>
     <article><strong>{{ accepted_count }}</strong><span>Acceptées</span></article>

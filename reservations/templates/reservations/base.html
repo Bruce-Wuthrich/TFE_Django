@@ -15,6 +15,7 @@
             <a href="{% url 'reservations:tracking' %}">Gérer ma réservation</a>
             {% if user.is_authenticated %}
                 <a href="{% url 'reservations:dashboard' %}">Tableau de bord</a>
+                <a href="{% url 'reservations:slot_list' %}">Créneaux</a>
                 <form method="post" action="{% url 'reservations:logout' %}" class="inline-form">
                     {% csrf_token %}
                     <button type="submit" class="link-button">Déconnexion</button>

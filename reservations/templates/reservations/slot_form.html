@@ -1,0 +1,27 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Ajouter un créneau{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'reservations:slot_list' %}">← Retour aux créneaux</a>
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Espace restaurateur</p>
+        <h1>Ajouter un créneau</h1>
+        <p>{{ restaurant.name }}</p>
+    </div>
+</section>
+<form method="post" class="form-card">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+        <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.errors %}<div class="error">{{ field.errors }}</div>{% endif %}
+        </div>
+    {% endfor %}
+    <p class="help">La durée doit être comprise entre une minute et trois heures. Les créneaux ne peuvent pas se chevaucher.</p>
+    <button type="submit">Ajouter le créneau</button>
+</form>
+{% endblock %}

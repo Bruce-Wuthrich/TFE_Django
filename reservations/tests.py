@@ -642,3 +642,158 @@ class SecurityRegressionTests(TestCase):
 
         with self.assertRaises(ValidationError):
             self.restaurant.full_clean()
+
+
+class SlotManagementTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="gestionnaire",
+            password="mot-de-passe-test",
+        )
+        self.restaurant = Restaurant.objects.create(
+            owner=self.user,
+            name="Bistro Horizon",
+            address="12 rue Exemple",
+            phone="020000000",
+            email="contact@example.test",
+            capacity=20,
+        )
+        self.slot = Slot.objects.create(
+            restaurant=self.restaurant,
+            date=timezone.localdate() + timedelta(days=2),
+            start_time=time(18, 0),
+            end_time=time(21, 0),
+        )
+
+    def test_la_liste_des_creneaux_demande_une_connexion(self):
+        response = self.client.get(reverse("reservations:slot_list"))
+
+        self.assertRedirects(
+            response,
+            f"{reverse('reservations:login')}?next={reverse('reservations:slot_list')}",
+        )
+
+    def test_le_restaurateur_ne_voit_que_ses_creneaux(self):
+        other_user = get_user_model().objects.create_user(username="autre-gestionnaire")
+        other_restaurant = Restaurant.objects.create(
+            owner=other_user,
+            name="Autre restaurant",
+            address="Autre adresse",
+            phone="030000000",
+            email="autre@example.test",
+            capacity=10,
+        )
+        other_slot = Slot.objects.create(
+            restaurant=other_restaurant,
+            date=timezone.localdate() + timedelta(days=3),
+            start_time=time(12, 0),
+            end_time=time(14, 0),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("reservations:slot_list"))
+
+        self.assertContains(response, self.slot.date.strftime("%d/%m/%Y"))
+        self.assertNotContains(response, other_slot.date.strftime("%d/%m/%Y"))
+
+    def test_le_restaurateur_peut_creer_un_creneau(self):
+        self.client.force_login(self.user)
+        slot_date = timezone.localdate() + timedelta(days=3)
+
+        response = self.client.post(
+            reverse("reservations:slot_create"),
+            {
+                "date": slot_date.isoformat(),
+                "start_time": "12:00",
+                "end_time": "14:00",
+            },
+        )
+
+        created_slot = Slot.objects.get(date=slot_date)
+        self.assertRedirects(response, reverse("reservations:slot_list"))
+        self.assertEqual(created_slot.restaurant, self.restaurant)
+        self.assertTrue(created_slot.active)
+
+    def test_un_creneau_passe_est_refuse(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("reservations:slot_create"),
+            {
+                "date": (timezone.localdate() - timedelta(days=1)).isoformat(),
+                "start_time": "12:00",
+                "end_time": "14:00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "date ne peut pas être passée")
+        self.assertEqual(Slot.objects.count(), 1)
+
+    def test_un_creneau_qui_se_chevauche_est_refuse(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("reservations:slot_create"),
+            {
+                "date": self.slot.date.isoformat(),
+                "start_time": "19:00",
+                "end_time": "20:00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "chevauche un créneau existant")
+        self.assertEqual(Slot.objects.count(), 1)
+
+    def test_activation_du_creneau_utilise_post(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse("reservations:slot_toggle", args=[self.slot.pk]),
+        )
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_le_restaurateur_peut_desactiver_son_creneau(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse("reservations:slot_toggle", args=[self.slot.pk]),
+        )
+
+        self.slot.refresh_from_db()
+        self.assertRedirects(response, reverse("reservations:slot_list"))
+        self.assertFalse(self.slot.active)
+
+    def test_un_restaurateur_ne_peut_pas_modifier_un_autre_creneau(self):
+        other_user = get_user_model().objects.create_user(username="autre")
+        Restaurant.objects.create(
+            owner=other_user,
+            name="Autre restaurant",
+            address="Autre adresse",
+            phone="030000000",
+            email="autre@example.test",
+            capacity=10,
+        )
+        self.client.force_login(other_user)
+
+        response = self.client.post(
+            reverse("reservations:slot_toggle", args=[self.slot.pk]),
+        )
+
+        self.slot.refresh_from_db()
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(self.slot.active)
+
+    def test_activation_du_creneau_est_protegee_par_csrf(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+
+        response = csrf_client.post(
+            reverse("reservations:slot_toggle", args=[self.slot.pk]),
+        )
+
+        self.slot.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(self.slot.active)

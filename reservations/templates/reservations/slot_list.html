@@ -1,0 +1,44 @@
+{% extends 'reservations/base.html' %}
+{% block title %}Gestion des créneaux{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Espace restaurateur</p>
+        <h1>Créneaux de {{ restaurant.name }}</h1>
+    </div>
+    <a class="button" href="{% url 'reservations:slot_create' %}">Ajouter un créneau</a>
+</section>
+<nav class="manager-nav" aria-label="Navigation restaurateur">
+    <a href="{% url 'reservations:dashboard' %}">Réservations</a>
+    <a href="{% url 'reservations:slot_list' %}" aria-current="page">Tous les créneaux</a>
+</nav>
+<section>
+    {% if slots %}
+        <div class="manager-list">
+            {% for slot in slots %}
+            <article class="manager-row">
+                <div>
+                    <strong>{{ slot.date|date:'d/m/Y' }} · {{ slot.start_time|time:'H:i' }}–{{ slot.end_time|time:'H:i' }}</strong>
+                    <p>{{ slot.remaining_places }} place{{ slot.remaining_places|pluralize }} restante{{ slot.remaining_places|pluralize }}</p>
+                </div>
+                <div class="manager-actions">
+                    {% if slot.active %}
+                        <span class="badge status-accepted">Actif</span>
+                    {% else %}
+                        <span class="badge status-cancelled">Inactif</span>
+                    {% endif %}
+                    <form method="post" action="{% url 'reservations:slot_toggle' slot.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="button secondary">
+                            {% if slot.active %}Désactiver{% else %}Activer{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty">Aucun créneau pour le moment.</p>
+    {% endif %}
+</section>
+{% endblock %}
