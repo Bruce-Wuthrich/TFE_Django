@@ -1,6 +1,9 @@
+from datetime import time, timedelta
+from io import StringIO
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from datetime import time, timedelta
+from django.core.management import call_command
 
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -797,3 +800,39 @@ class SlotManagementTests(TestCase):
         self.slot.refresh_from_db()
         self.assertEqual(response.status_code, 403)
         self.assertTrue(self.slot.active)
+
+
+class DemoDataCommandTests(TestCase):
+    def test_la_commande_cree_des_donnees_sans_mot_de_passe(self):
+        output = StringIO()
+
+        call_command("load_demo", stdout=output)
+
+        user = get_user_model().objects.get(username="demo_restaurateur")
+        restaurant = Restaurant.objects.get(owner=user)
+        self.assertFalse(user.has_usable_password())
+        self.assertEqual(restaurant.slots.count(), 3)
+        self.assertEqual(Reservation.objects.filter(slot__restaurant=restaurant).count(), 4)
+        self.assertSetEqual(
+            set(
+                Reservation.objects.filter(slot__restaurant=restaurant).values_list(
+                    "status",
+                    flat=True,
+                )
+            ),
+            {
+                Reservation.Status.PENDING,
+                Reservation.Status.ACCEPTED,
+                Reservation.Status.REFUSED,
+                Reservation.Status.CANCELLED,
+            },
+        )
+        self.assertIn("changepassword demo_restaurateur", output.getvalue())
+
+    def test_la_commande_peut_etre_relancee_sans_doublons(self):
+        call_command("load_demo", stdout=StringIO())
+        call_command("load_demo", stdout=StringIO())
+
+        self.assertEqual(Restaurant.objects.count(), 1)
+        self.assertEqual(Slot.objects.count(), 3)
+        self.assertEqual(Reservation.objects.count(), 4)
