@@ -105,8 +105,8 @@ class Slot(models.Model):
                 self.date,
                 self.start_time,
             )
-            if duration > timedelta(hours=3):
-                errors["end_time"] = "Un créneau ne peut pas dépasser trois heures."
+            if duration > timedelta(hours=10):
+                errors["end_time"] = "Un créneau ne peut pas dépasser dix heures."
 
         overlapping = Slot.objects.filter(
             restaurant=self.restaurant,

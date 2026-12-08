@@ -76,12 +76,22 @@ class SlotModelTests(TestCase):
         with self.assertRaises(ValidationError):
             slot.full_clean()
 
-    def test_un_creneau_ne_peut_pas_depasser_trois_heures(self):
+    def test_un_creneau_de_douze_a_vingt_deux_heures_est_valide(self):
         slot = Slot(
             restaurant=self.restaurant,
             date=self.date,
-            start_time=time(18, 0),
-            end_time=time(21, 30),
+            start_time=time(12, 0),
+            end_time=time(22, 0),
+        )
+
+        slot.full_clean()
+
+    def test_un_creneau_ne_peut_pas_depasser_dix_heures(self):
+        slot = Slot(
+            restaurant=self.restaurant,
+            date=self.date,
+            start_time=time(11, 0),
+            end_time=time(22, 0),
         )
 
         with self.assertRaises(ValidationError):
@@ -811,7 +821,22 @@ class DemoDataCommandTests(TestCase):
         user = get_user_model().objects.get(username="demo_restaurateur")
         restaurant = Restaurant.objects.get(owner=user)
         self.assertFalse(user.has_usable_password())
-        self.assertEqual(restaurant.slots.count(), 3)
+        self.assertEqual(restaurant.slots.count(), 14)
+        self.assertEqual(
+            list(
+                restaurant.slots.order_by()
+                .values_list("start_time", "end_time")
+                .distinct()
+            ),
+            [(time(12, 0), time(22, 0))],
+        )
+        self.assertEqual(
+            set(restaurant.slots.values_list("date", flat=True)),
+            {
+                timezone.localdate() + timedelta(days=day)
+                for day in range(1, 15)
+            },
+        )
         self.assertEqual(Reservation.objects.filter(slot__restaurant=restaurant).count(), 4)
         self.assertSetEqual(
             set(
@@ -834,5 +859,5 @@ class DemoDataCommandTests(TestCase):
         call_command("load_demo", stdout=StringIO())
 
         self.assertEqual(Restaurant.objects.count(), 1)
-        self.assertEqual(Slot.objects.count(), 3)
+        self.assertEqual(Slot.objects.count(), 14)
         self.assertEqual(Reservation.objects.count(), 4)

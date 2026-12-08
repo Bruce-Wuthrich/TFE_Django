@@ -53,7 +53,7 @@ Résultats attendus :
 5. L’accepter ou la refuser.
 6. Ouvrir « Créneaux ».
 7. Vérifier que seuls les créneaux du restaurant sont visibles.
-8. Ajouter un créneau futur de trois heures maximum.
+8. Ajouter un créneau futur de dix heures maximum.
 9. Essayer un créneau qui chevauche un créneau existant et vérifier le message d’erreur.
 10. Désactiver un créneau et vérifier qu’il disparaît du parcours public.
 11. Réactiver le créneau.

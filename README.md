@@ -28,7 +28,7 @@ Application web de réservation pour un restaurant. Le client réserve sans cré
 - réservation autorisée d’aujourd’hui à J+14 ;
 - réservation au moins trois heures avant le début ;
 - annulation en ligne au moins 24 heures avant ;
-- durée d’un créneau supérieure à zéro et au maximum trois heures ;
+- durée d’un créneau supérieure à zéro et au maximum dix heures ;
 - aucun chevauchement entre les créneaux du même restaurant ;
 - les réservations en attente et acceptées occupent les places ;
 - les réservations refusées et annulées libèrent les places ;
@@ -56,7 +56,7 @@ Aucun fichier `.env` n’est obligatoire en développement. Les variables de `.e
 
 ## Données de démonstration
 
-La commande suivante crée un restaurant, trois créneaux futurs et quatre réservations couvrant tous les statuts :
+La commande suivante crée un restaurant, un créneau de 12 h à 22 h chaque jour pendant les 14 prochains jours et quatre réservations couvrant tous les statuts :
 
 ```powershell
 .venv\Scripts\python.exe manage.py load_demo
@@ -120,7 +120,7 @@ reservations/static/            feuille de styles
 reservations/management/        commande de démonstration
 reservations/tests.py           tests automatiques
 conception/                     maquettes et schéma conceptuel
-docs/                           journal IA et recette finale
+docs/                           documentation de remise et recette finale
 ```
 
 ## Documentation de remise

@@ -36,30 +36,21 @@ class Command(BaseCommand):
         restaurant.slots.all().delete()
 
         today = timezone.localdate()
-        lunch = Slot.objects.create(
-            restaurant=restaurant,
-            date=today + timedelta(days=2),
-            start_time=time(12, 0),
-            end_time=time(15, 0),
-        )
-        dinner = Slot.objects.create(
-            restaurant=restaurant,
-            date=today + timedelta(days=3),
-            start_time=time(18, 30),
-            end_time=time(21, 30),
-        )
-        late_dinner = Slot.objects.create(
-            restaurant=restaurant,
-            date=today + timedelta(days=4),
-            start_time=time(20, 0),
-            end_time=time(23, 0),
-        )
+        slots = [
+            Slot.objects.create(
+                restaurant=restaurant,
+                date=today + timedelta(days=day),
+                start_time=time(12, 0),
+                end_time=time(22, 0),
+            )
+            for day in range(1, 15)
+        ]
 
         samples = [
-            (lunch, "Alice", "Martin", 2, Reservation.Status.PENDING),
-            (lunch, "Karim", "Diallo", 4, Reservation.Status.ACCEPTED),
-            (dinner, "Sofia", "Peeters", 3, Reservation.Status.REFUSED),
-            (late_dinner, "Lucas", "Bernard", 2, Reservation.Status.CANCELLED),
+            (slots[1], "Alice", "Martin", 2, Reservation.Status.PENDING),
+            (slots[1], "Karim", "Diallo", 4, Reservation.Status.ACCEPTED),
+            (slots[2], "Sofia", "Peeters", 3, Reservation.Status.REFUSED),
+            (slots[3], "Lucas", "Bernard", 2, Reservation.Status.CANCELLED),
         ]
         for index, (slot, first_name, last_name, party_size, status) in enumerate(
             samples,
